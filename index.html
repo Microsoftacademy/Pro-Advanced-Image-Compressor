@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro AI Image Compressor (Custom Value)</title>
+    <style>
+        :root {
+            --primary-blue: #4285f4;
+            --hover-blue: #3367d6;
+            --bg-color: #f5f7fa;
+            --text-dark: #333;
+            --text-light: #666;
+            --white: #ffffff;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, sans-serif; }
+        
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--white);
+            width: 100%;
+            max-width: 900px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        h1 { color: var(--text-dark); margin-bottom: 10px; font-weight: 700; }
+        p.subtitle { color: var(--text-light); margin-bottom: 30px; }
+
+        /* --- Upload Section --- */
+        .upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 12px;
+            padding: 50px 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            background: #fafafa;
+        }
+
+        .upload-area:hover, .upload-area.dragover {
+            border-color: var(--primary-blue);
+            background: #eef4ff;
+        }
+
+        .upload-icon svg { width: 64px; height: 64px; fill: var(--primary-blue); margin-bottom: 15px; }
+        
+        .btn-upload {
+            background: var(--primary-blue);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: transform 0.2s, background 0.2s;
+        }
+        
+        .btn-upload:hover { background: var(--hover-blue); transform: translateY(-2px); }
+
+        /* --- Result Section --- */
+        #result-section { display: none; animation: fadeIn 0.5s; }
+
+        .success-msg { font-size: 24px; color: #2d3436; margin-bottom: 25px; font-weight: 600; }
+
+        /* New Control Panel with Input Box */
+        .quality-control-panel {
+            background: #f1f3f4;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .quality-label {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #444;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .quality-input {
+            width: 100px;
+            padding: 10px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary-blue);
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .quality-input:focus { border-color: var(--primary-blue); }
+
+        .btn-apply {
+            background: var(--text-dark);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .btn-apply:hover { background: black; }
+
+        .main-action-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .btn-download-main {
+            background: var(--primary-blue);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(66, 133, 244, 0.4);
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-download-main:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(66, 133, 244, 0.6);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #555;
+            border: 2px solid #ddd;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+            background: #f0f8ff;
+        }
+
+        /* --- Stats Card --- */
+        .stats-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .circle-progress {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary-blue) 0%, #e0e0e0 0%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .circle-inner {
+            width: 85px;
+            height: 85px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .circle-inner span { font-weight: 800; font-size: 22px; color: #333; }
+        .circle-inner small { font-size: 10px; color: #888; font-weight: bold; }
+
+        .text-stats { text-align: left; }
+        .text-stats h3 { color: #555; font-size: 16px; margin-bottom: 5px; }
+        .size-comparison { font-size: 20px; font-weight: bold; color: #333; }
+        .arrow-right { color: var(--primary-blue); margin: 0 5px; }
+
+        /* --- Comparison Slider --- */
+        .comparison-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto 30px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            background: #eee;
+            line-height: 0; 
+            user-select: none;
+        }
+
+        #img-before {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 70vh;
+            object-fit: contain;
+        }
+
+        .img-modified-container {
+            position: absolute;
+            top: 0; left: 0;
+            height: 100%;
+            width: 50%;
+            overflow: hidden;
+            border-right: 3px solid white;
+            z-index: 2;
+        }
+
+        #img-after {
+            position: absolute;
+            top: 0; left: 0;
+            height: 100%;
+            width: 0;
+            object-fit: cover; 
+            max-width: none;
+        }
+
+        /* Slider Controls */
+        .slider-handle {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px; height: 40px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            z-index: 3;
+            cursor: ew-resize;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .slider-handle::after { content: '<>'; font-weight: bold; color: var(--primary-blue); }
+        
+        input[type="range"]#slider-range {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            opacity: 0;
+            cursor: ew-resize;
+            z-index: 4;
+            margin: 0;
+        }
+
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary-blue);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 600px) {
+            .stats-container { flex-direction: column; gap: 15px; }
+            .btn-download-main { padding: 12px 20px; font-size: 16px; width: 100%; justify-content: center; }
+            .main-action-bar { flex-direction: column; }
+            .btn-secondary { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Home / Upload Screen -->
+        <div id="home-screen">
+            <h1>Pro Image Compressor</h1>
+            <p class="subtitle">Compress Images with Custom Quality</p>
+            
+            <div class="upload-area" id="drop-zone">
+                <div class="upload-icon">
+                    <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+                </div>
+                <h3>Drag & Drop your image here</h3>
+                <p>or</p>
+                <button class="btn-upload" onclick="document.getElementById('file-input').click()">Select Image</button>
+                <input type="file" id="file-input" accept="image/*" hidden>
+            </div>
+            <div class="loader" id="loader"></div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-section">
+            <h2 class="success-msg">Image Compressed!</h2>
+
+            <!-- NEW: Quality Control Input Box -->
+            <div class="quality-control-panel">
+                <div class="quality-label">
+                    <span>Set Quality % (1-100)</span>
+                </div>
+                <div class="input-wrapper">
+                    <input type="number" class="quality-input" id="quality-input" min="1" max="100" value="80">
+                    <button class="btn-apply" id="apply-btn">Apply</button>
+                </div>
+                <p style="font-size: 12px; color: #666; margin-top: 5px;">Type value and press Enter</p>
+            </div>
+
+            <div class="stats-container">
+                <div class="circle-progress" id="progress-circle">
+                    <div class="circle-inner">
+                        <span id="percent-text">0%</span>
+                        <small>SAVED</small>
+                    </div>
+                </div>
+                <div class="text-stats">
+                    <h3>File Size Comparison</h3>
+                    <div class="size-comparison">
+                        <span id="original-size">0 MB</span>
+                        <span class="arrow-right">➜</span>
+                        <span id="compressed-size" style="color:var(--primary-blue)">0 KB</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-action-bar">
+                <button class="btn-download-main" id="download-btn">
+                    <svg style="width:24px;height:24px;fill:white" viewBox="0 0 24 24"><path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" /></svg>
+                    Download Image
+                </button>
+                
+                <button class="btn-secondary" id="reset-btn">
+                    Compress Another Image
+                </button>
+            </div>
+
+            <!-- Comparison Slider Structure -->
+            <div class="comparison-wrapper" id="comp-wrapper">
+                <div class="img-modified-container" id="img-after-clipper">
+                    <img src="" id="img-after" alt="Compressed">
+                </div>
+                <img src="" id="img-before" alt="Original">
+                
+                <input type="range" min="0" max="100" value="50" id="slider-range">
+                <div class="slider-handle" id="slider-handle"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Elements ---
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const loader = document.getElementById('loader');
+        const homeScreen = document.getElementById('home-screen');
+        const resultSection = document.getElementById('result-section');
+        const uploadArea = document.querySelector('.upload-area');
+        
+        // Result Elements
+        const originalSizeText = document.getElementById('original-size');
+        const compressedSizeText = document.getElementById('compressed-size');
+        const percentText = document.getElementById('percent-text');
+        const progressCircle = document.getElementById('progress-circle');
+        const downloadBtn = document.getElementById('download-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        
+        // Quality Controls
+        const qualityInput = document.getElementById('quality-input');
+        const applyBtn = document.getElementById('apply-btn');
+        
+        // Comparison Elements
+        const compWrapper = document.getElementById('comp-wrapper');
+        const imgBefore = document.getElementById('img-before');
+        const imgAfter = document.getElementById('img-after');
+        const imgAfterClipper = document.getElementById('img-after-clipper');
+        const sliderRange = document.getElementById('slider-range');
+        const sliderHandle = document.getElementById('slider-handle');
+
+        let currentFile = null;
+        let globalCanvas = null; // Store canvas to avoid reprocessing
+        let currentBlobUrl = null;
+
+        // --- Event Listeners ---
+        
+        // Drag & Drop
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) handleFile(e.target.files[0]);
+        });
+
+        // Add Another Image Logic
+        resetBtn.addEventListener('click', () => {
+            currentFile = null;
+            globalCanvas = null;
+            fileInput.value = '';
+            
+            resultSection.style.display = 'none';
+            homeScreen.style.display = 'block';
+            uploadArea.style.display = 'block';
+            
+            qualityInput.value = 80; // Reset quality to default
+        });
+
+        // Comparison Slider Logic (Before/After)
+        sliderRange.addEventListener('input', (e) => {
+            const val = e.target.value;
+            imgAfterClipper.style.width = val + "%";
+            sliderHandle.style.left = val + "%";
+        });
+
+        // --- NEW: Quality Input Logic ---
+        
+        function triggerCompression() {
+            let val = parseInt(qualityInput.value);
+            
+            // Validation
+            if (isNaN(val) || val < 1) val = 1;
+            if (val > 100) val = 100;
+            
+            qualityInput.value = val; // Update UI with corrected value
+
+            if (globalCanvas) {
+                // Convert percentage to 0.0 - 1.0 format
+                applyCompression(globalCanvas, val / 100);
+            }
+        }
+
+        // Apply on Button Click
+        applyBtn.addEventListener('click', triggerCompression);
+
+        // Apply on Enter Key
+        qualityInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                triggerCompression();
+                qualityInput.blur(); // Remove focus after entering
+            }
+        });
+
+        // --- Core Functions ---
+
+        function handleFile(file) {
+            if (!file.type.match('image.*')) {
+                alert("Please upload a valid image!");
+                return;
+            }
+
+            currentFile = file;
+            uploadArea.style.display = 'none';
+            loader.style.display = 'block';
+
+            setTimeout(() => {
+                processImageToCanvas(file);
+            }, 100);
+        }
+
+        function formatBytes(bytes, decimals = 2) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        }
+
+        function processImageToCanvas(file) {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            
+            reader.onload = (event) => {
+                const img = new Image();
+                img.src = event.target.result;
+                
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    
+                    globalCanvas = canvas;
+
+                    // Initial compression at 80% (0.8)
+                    applyCompression(canvas, 0.8);
+                    
+                    imgBefore.src = img.src;
+                }
+            }
+        }
+
+        function applyCompression(canvas, quality) {
+            canvas.toBlob((blob) => {
+                const originalSize = currentFile.size;
+                const newSize = blob.size;
+                const savedBytes = originalSize - newSize;
+                let savedPercent = Math.round((savedBytes / originalSize) * 100);
+                
+                if (savedPercent < 0) savedPercent = 0;
+
+                if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+                currentBlobUrl = URL.createObjectURL(blob);
+                
+                displayResults(currentBlobUrl, originalSize, newSize, savedPercent);
+            }, 'image/jpeg', quality); 
+        }
+
+        function displayResults(compressedUrl, origSize, compSize, percent) {
+            loader.style.display = 'none';
+            homeScreen.style.display = 'none';
+            resultSection.style.display = 'block';
+
+            originalSizeText.innerText = formatBytes(origSize);
+            compressedSizeText.innerText = formatBytes(compSize);
+            percentText.innerText = percent + "%";
+
+            progressCircle.style.background = `conic-gradient(#4285f4 ${percent}%, #e0e0e0 ${percent}%)`;
+
+            imgAfter.src = compressedUrl;
+            
+            syncOverlay();
+            window.addEventListener('resize', syncOverlay);
+            setTimeout(syncOverlay, 100); 
+
+            downloadBtn.onclick = () => {
+                const link = document.createElement('a');
+                link.href = compressedUrl;
+                const oldName = currentFile.name.split('.').slice(0, -1).join('.');
+                const newName = (oldName || "image") + "_compressed.jpg";
+                link.download = newName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            };
+        }
+
+        function syncOverlay() {
+            const w = imgBefore.width;
+            const h = imgBefore.height;
+            if (w > 0) {
+                imgAfter.style.width = w + "px";
+                imgAfter.style.height = h + "px";
+            }
+        }
+    </script>
+</body>
+</html>
